@@ -70,6 +70,10 @@ public final class UiRuntime implements AutoCloseable {
     }
 
     public void onSubtreeDetaching(UIComponent subtree) {
+        if (inside(hoverCandidate, subtree) || inside(tooltipOwner, subtree)) {
+            hoverCandidate = null;
+            closeTooltip();
+        }
         focus.onSubtreeDetaching(subtree);
         if (inside(pointerCapture, subtree) || inside(pressedTarget, subtree)) cancelPointerInteraction();
     }
@@ -142,7 +146,11 @@ public final class UiRuntime implements AutoCloseable {
             layoutDirty = false;
         }
         root.preRender(mouseX, mouseY);
-        updateTooltipTracking(mouseX, mouseY);
+        if (overlayLayoutDirty) {
+            overlays.layout(font, x, y, width, height);
+            overlayLayoutDirty = false;
+        }
+        updateTooltipTracking(mouseX, mouseY, System.nanoTime());
         if (overlayLayoutDirty) {
             overlays.layout(font, x, y, width, height);
             overlayLayoutDirty = false;
@@ -160,19 +168,18 @@ public final class UiRuntime implements AutoCloseable {
     }
 
     /** Tracks one runtime tooltip with consistent dwell and overlay behavior. */
-    private void updateTooltipTracking(int mouseX, int mouseY) {
+    // Explicit monotonic timestamp lets regression tests exercise dwell without sleeps.
+    void updateTooltipTracking(int mouseX, int mouseY, long nowNanos) {
         UIComponent owner = null;
-        boolean blocked = overlays.hasBlockingOverlay() || pressedTarget != null || pointerCapture != null;
-        if (!blocked) {
-            owner = findTooltipOwner(root.hitTest(mouseX, mouseY));
-            if (owner == null) {
-                List<UIComponent> layers = overlays.components();
-                for (int i = layers.size() - 1; i >= 0 && owner == null; i--) {
-                    owner = findTooltipOwner(layers.get(i).hitTest(mouseX, mouseY));
-                }
-            }
+        if (pressedTarget == null && pointerCapture == null) {
+            UIComponent hit = overlays.hitTest(mouseX, mouseY);
+            // The topmost overlay owns the pointer even if it has no tooltip.
+            // A blocking overlay also owns the area outside its card.
+            // A modal's outside-click fallback is not a genuinely hovered component.
+            if (hit != null) owner = findTooltipOwner(hit.hitTest(mouseX, mouseY));
+            else if (root != null) owner = findTooltipOwner(root.hitTest(mouseX, mouseY));
         }
-        long nowNanos = System.nanoTime();
+        if (tooltipHandle != null && !tooltipHandle.isOpen()) closeTooltip();
         if (owner != hoverCandidate) {
             hoverCandidate = owner;
             hoverCandidateSinceNanos = nowNanos;
