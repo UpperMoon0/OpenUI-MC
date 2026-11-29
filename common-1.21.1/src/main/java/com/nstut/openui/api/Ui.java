@@ -132,6 +132,22 @@ public final class Ui {
     public static ButtonWidget button(Component label, Runnable action) { return new ButtonWidget(label).onPress(action).secondary(); }
     public static ButtonWidget button(Supplier<Component> label, Runnable action) { return new ButtonWidget(label).onPress(action).secondary(); }
 
+    public static ButtonWidget confirmButton(Component label, Runnable action) { return button(label, action).action(ButtonWidget.Action.CONFIRM); }
+    public static ButtonWidget confirmButton(Supplier<Component> label, Runnable action) { return button(label, action).action(ButtonWidget.Action.CONFIRM); }
+    public static ButtonWidget confirmButton(String label, Runnable action) { return button(label, action).action(ButtonWidget.Action.CONFIRM); }
+    public static ButtonWidget cancelButton(Component label, Runnable action) { return button(label, action).action(ButtonWidget.Action.CANCEL); }
+    public static ButtonWidget cancelButton(Supplier<Component> label, Runnable action) { return button(label, action).action(ButtonWidget.Action.CANCEL); }
+    public static ButtonWidget cancelButton(String label, Runnable action) { return button(label, action).action(ButtonWidget.Action.CANCEL); }
+    public static ButtonWidget closeButton(Component label, Runnable action) { return button(label, action).action(ButtonWidget.Action.CLOSE); }
+    public static ButtonWidget closeButton(Supplier<Component> label, Runnable action) { return button(label, action).action(ButtonWidget.Action.CLOSE); }
+    public static ButtonWidget closeButton(String label, Runnable action) { return button(label, action).action(ButtonWidget.Action.CLOSE); }
+    public static ButtonWidget destructiveButton(Component label, Runnable action) { return button(label, action).action(ButtonWidget.Action.DESTRUCTIVE); }
+    public static ButtonWidget destructiveButton(Supplier<Component> label, Runnable action) { return button(label, action).action(ButtonWidget.Action.DESTRUCTIVE); }
+    public static ButtonWidget destructiveButton(String label, Runnable action) { return button(label, action).action(ButtonWidget.Action.DESTRUCTIVE); }
+    public static ButtonWidget secondaryButton(Component label, Runnable action) { return button(label, action).action(ButtonWidget.Action.SECONDARY); }
+    public static ButtonWidget secondaryButton(Supplier<Component> label, Runnable action) { return button(label, action).action(ButtonWidget.Action.SECONDARY); }
+    public static ButtonWidget secondaryButton(String label, Runnable action) { return button(label, action).action(ButtonWidget.Action.SECONDARY); }
+
     public static TextField textField(Signal<String> value) { return new TextField(value); }
     public static TextField textField(Signal<String> value, Font font) { return new TextField(value, font); }
     public static Checkbox checkbox(String label, Signal<Boolean> value) { return new Checkbox(label, value); }

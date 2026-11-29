@@ -3,6 +3,7 @@ package com.nstut.openui.api;
 import com.nstut.openui.animation.Easing;
 import com.nstut.openui.input.EventType;
 import com.nstut.openui.theme.ColorScheme;
+import com.nstut.openui.theme.ButtonAppearance;
 import com.nstut.openui.theme.Theme;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,6 +15,18 @@ import java.util.function.Supplier;
 public class ButtonWidget extends UIComponent {
 
     public enum Variant { PRIMARY, SECONDARY, GHOST, DANGER, SUCCESS, OUTLINE }
+    public enum Action { CONFIRM, CANCEL, CLOSE, DESTRUCTIVE, SECONDARY }
+    private Action action;
+    public Action action() { return action; }
+    public Variant getVariant() { return variant; }
+    public ButtonWidget action(Action action) {
+        this.action = Objects.requireNonNull(action);
+        return variant(switch(action) {
+            case CONFIRM -> Variant.PRIMARY;
+            case DESTRUCTIVE -> Variant.DANGER;
+            default -> Variant.SECONDARY;
+        });
+    }
     public enum Size { SMALL, MEDIUM, LARGE }
 
     private Supplier<Component> labelSupplier;
@@ -198,8 +211,45 @@ public class ButtonWidget extends UIComponent {
 
         float eased = Easing.EASE_OUT.apply(currentHoverProgress);
 
+        ButtonAppearance.Paint paint = appearance(eased, enabled, isFocused());
+        int fillColor = paint.fill(), outline = paint.border();
+
+        int btnRadius = customRadius >= 0 ? customRadius : t.buttonTheme().radius();
+        UiRender.roundedOutline(g, x, y, width, height, btnRadius, fillColor, outline);
+
+        if (active && activeIndicator) {
+            UiRender.roundedRect(g, x + 2, y + 3, 2, Math.max(2, height - 6), 1, colors.primary());
+        }
+
+        if(content!=null) { content.render(g,font,mx,my,pt); return; }
+        Component comp = getLabel();
+        String str = comp.getString();
+        String[] lines = str.split("\n", -1);
+        int finalTextColor = paint.text();
+        int secondaryTextColor = paint.secondaryText();
+
+        if (lines.length >= 2) {
+            int totalTextHeight = font.lineHeight * 2;
+            int firstY = y + (height - totalTextHeight) / 2;
+            int firstWidth = font.width(lines[0]);
+            int secondWidth = font.width(lines[1]);
+            int firstX = alignLeft ? x + 8 : x + (width - firstWidth) / 2;
+            int secondX = alignLeft ? x + 8 : x + (width - secondWidth) / 2;
+            g.drawString(font, lines[0], firstX, firstY, secondaryTextColor, false);
+            g.drawString(font, lines[1], secondX, firstY + font.lineHeight, finalTextColor, false);
+        } else {
+            int tw = font.width(comp);
+            int ty = y + (height - font.lineHeight) / 2;
+            int tx = alignLeft ? x + (activeIndicator ? 9 : 7) : x + (width - tw) / 2;
+            g.drawString(font, comp, tx, ty, finalTextColor, false);
+        }
+    }
+
+    /** Actual paint resolver used by rendering and reusable UI audits. Hover is 0..1 (eased). */
+    public ButtonAppearance.Paint appearance(float eased, boolean enabled, boolean focused) {
+        ColorScheme colors = theme().colors();
         int normalCol = customNormalColor != null ? customNormalColor : switch (variant) {
-            case PRIMARY -> colors.primaryDim();
+            case PRIMARY -> ButtonAppearance.accentFill(colors, colors.primaryDim());
             case SECONDARY -> colors.surfaceRaised();
             case GHOST -> 0x00000000;
             case DANGER -> colors.dangerDeep();
@@ -208,11 +258,11 @@ public class ButtonWidget extends UIComponent {
         };
 
         int hoverCol = customHoverColor != null ? customHoverColor : switch (variant) {
-            case PRIMARY -> colors.primary();
+            case PRIMARY -> ButtonAppearance.accentFill(colors, colors.primary());
             case SECONDARY -> colors.surfaceVariant();
             case GHOST -> colors.surfaceVariant();
-            case DANGER -> colors.danger();
-            case SUCCESS -> colors.success();
+            case DANGER -> ButtonAppearance.accentFill(colors, colors.danger());
+            case SUCCESS -> ButtonAppearance.accentFill(colors, colors.success());
             case OUTLINE -> colors.surfaceRaised();
         };
 
@@ -232,43 +282,20 @@ public class ButtonWidget extends UIComponent {
                 : (variant == Variant.OUTLINE ? UiRender.mix(colors.border(), colors.borderStrong(), eased)
                 : UiRender.mix(colors.borderSubtle(), colors.borderStrong(), eased));
 
-        if (isFocused()) {
-            outline = colors.primary();
-        }
+        // Ghost remains available for intentionally low-emphasis navigation.
+        // Semantic actions and ordinary buttons must have a discoverable boundary.
+        if (variant != Variant.GHOST || action != null || customNormalColor != null)
+            outline = ButtonAppearance.visibleBoundary(colors, outline);
+        if (focused) outline = ButtonAppearance.visibleBoundary(colors, colors.primary());
 
-        int btnRadius = customRadius >= 0 ? customRadius : t.buttonTheme().radius();
-        UiRender.roundedOutline(g, x, y, width, height, btnRadius, fillColor, outline);
-
-        if (active && activeIndicator) {
-            UiRender.roundedRect(g, x + 2, y + 3, 2, Math.max(2, height - 6), 1, colors.primary());
-        }
-
-        if(content!=null) { content.render(g,font,mx,my,pt); return; }
-        Component comp = getLabel();
-        String str = comp.getString();
-        String[] lines = str.split("\n", -1);
         int finalTextColor = enabled ? textCol : colors.onSurfaceDisabled();
         int secondaryTextColor = enabled ? colors.onSurfaceMuted() : colors.onSurfaceDisabled();
-        if (enabled && variant == Variant.GHOST && customTextColor == null) {
-            finalTextColor = contrastTextColor(fillColor, textCol, colors.onPrimary());
-            secondaryTextColor = contrastTextColor(fillColor, colors.onSurfaceMuted(), colors.onPrimary());
+        if (enabled && customTextColor == null) {
+            int background = ButtonAppearance.over(fillColor, colors.surface());
+            finalTextColor = ButtonAppearance.readableText(background, textCol);
+            secondaryTextColor = ButtonAppearance.readableText(background, colors.onSurfaceMuted());
         }
-
-        if (lines.length >= 2) {
-            int totalTextHeight = font.lineHeight * 2;
-            int firstY = y + (height - totalTextHeight) / 2;
-            int firstWidth = font.width(lines[0]);
-            int secondWidth = font.width(lines[1]);
-            int firstX = alignLeft ? x + 8 : x + (width - firstWidth) / 2;
-            int secondX = alignLeft ? x + 8 : x + (width - secondWidth) / 2;
-            g.drawString(font, lines[0], firstX, firstY, secondaryTextColor, false);
-            g.drawString(font, lines[1], secondX, firstY + font.lineHeight, finalTextColor, false);
-        } else {
-            int tw = font.width(comp);
-            int ty = y + (height - font.lineHeight) / 2;
-            int tx = alignLeft ? x + (activeIndicator ? 9 : 7) : x + (width - tw) / 2;
-            g.drawString(font, comp, tx, ty, finalTextColor, false);
-        }
+        return new ButtonAppearance.Paint(fillColor, outline, finalTextColor, secondaryTextColor);
     }
 
     static int contrastTextColor(int background, int preferred, int alternate) {
