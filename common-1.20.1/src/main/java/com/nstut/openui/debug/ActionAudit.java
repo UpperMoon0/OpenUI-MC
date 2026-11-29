@@ -38,7 +38,7 @@ public final class ActionAudit {
         for(float hover:new float[]{0,.5f,1})
         for(int background:new int[]{c.shell(),c.surface(),c.surfaceRaised()}) {
             ButtonAppearance.Paint paint=button.appearance(hover,enabled,focused);
-            for(String issue:ButtonVisualAudit.inspect(expected,paint,background,enabled,!button.getLabel().getString().isEmpty()))
+            for(String issue:ButtonVisualAudit.inspect(expected,paint,background,enabled,!button.getLabel().getString().isEmpty(),c))
                 issues.add("enabled="+enabled+" focus="+focused+" hover="+hover+" "+issue);
         }
         return issues;

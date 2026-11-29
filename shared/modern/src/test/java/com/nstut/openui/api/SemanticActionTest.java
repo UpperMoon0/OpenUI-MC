@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SemanticActionTest {
     @Test void stockActionsAndRealDialogsHaveVisibleSemanticPaint() {
-        for (Theme theme : new Theme[]{Theme.dark(), Theme.light()}) {
+        for (Theme theme : new Theme[]{Theme.dark(), Theme.light(), Theme.highContrast()}) {
             for (var role : new Role[]{Role.CONFIRM,Role.CANCEL,Role.CLOSE,Role.DESTRUCTIVE,Role.SECONDARY}) {
                 var button=Ui.button("Action",()->{}).action(ButtonWidget.Action.valueOf(role.name()));
                 button.theme(theme);
@@ -40,6 +40,11 @@ class SemanticActionTest {
         assertTrue(ActionAudit.inspect(cancel,Role.CANCEL).stream().anyMatch(s->s.contains("non-destructive action is red")));
         cancel.secondary();cancel.setColors(0,0);
         assertTrue(ActionAudit.inspect(cancel,Role.CANCEL).stream().anyMatch(s->s.contains("no opaque surface")));
+        var confirm=Ui.confirmButton("Save",()->{});
+        confirm.theme(Theme.light());
+        var colors=confirm.theme().colors();
+        confirm.setColors(colors.surfaceRaised(),colors.surfaceVariant());
+        assertTrue(ActionAudit.inspect(confirm,Role.CONFIRM).stream().anyMatch(s->s.contains("outside the CONFIRM theme palette")));
         var remove=Ui.destructiveButton("Remove",()->{}).secondary();
         assertTrue(ActionAudit.inspect(remove,Role.DESTRUCTIVE).stream().anyMatch(s->s.contains("not red")));
     }
