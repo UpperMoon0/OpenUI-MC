@@ -13,13 +13,30 @@ public class Stack extends UIComponent {
     public Stack child(UIComponent child) { addChild(child); return this; }
     public Stack align(Alignment horizontal, Alignment vertical) { this.horizontal = horizontal; this.vertical = vertical; invalidateLayout(); return this; }
 
-    @Override public int preferredWidth(Font font) { return children.stream().mapToInt(c -> c.preferredWidth(font)).max().orElse(0); }
-    @Override public int preferredHeight(Font font) { return children.stream().mapToInt(c -> c.preferredHeight(font)).max().orElse(0); }
+    @Override public int preferredWidth(Font font) { return children.stream().filter(UIComponent::isVisible).mapToInt(c -> c.preferredWidth(font)).max().orElse(0); }
+    @Override public int preferredHeight(Font font) {
+        return children.stream().filter(UIComponent::isVisible).mapToInt(c ->
+                width > 0 ? c.measure(Constraints.loose(width, Constraints.INFINITY), font).height()
+                          : c.intrinsicHeight(font)).max().orElse(0);
+    }
+
+    /** Measure children against the resolved width, never their previous frame's bounds. */
+    @Override public Size measure(Constraints constraints, Font font) {
+        Size initial = super.measure(constraints, font);
+        int previousWidth = width;
+        width = initial.width();
+        try {
+            return super.measure(constraints, font);
+        } finally {
+            width = previousWidth;
+        }
+    }
 
     @Override
     public void layout(int x, int y, int availableWidth, int availableHeight) {
         setBounds(x, y, availableWidth, availableHeight);
         for (UIComponent child : children) {
+            if (!child.isVisible()) continue;
             Size size = child.measure(Constraints.loose(availableWidth, availableHeight), measureFont());
             int cw = horizontal == Alignment.STRETCH ? availableWidth : size.width();
             int ch = vertical == Alignment.STRETCH ? availableHeight : size.height();
