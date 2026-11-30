@@ -32,6 +32,8 @@ The new 1.12.2, 1.16.5 and 26.2 targets use separate native builds. See [toolcha
 - `UiScreen` and `UiContainerScreen` adapters that own Minecraft lifecycle and input forwarding
 - Semantic, no-shadow text and badge rendering with contrast-aware light and dark themes
 
+Semantic action factories include confirm, cancel, close, destructive and secondary buttons. For custom themes and ARGB label overrides, use the button visual audits to check composited glyph contrast (including both rendered lines), idle boundaries and semantic palettes. The single-color outline fallback maximizes worst-case contrast across shell, surface and raised surface; incompatible mixed-lightness palettes may still fail the audit. Focus also draws an inset indicator. Composite button children require their own content audits.
+
 ## Quick start
 
 Released OpenUI artifacts (0.0.17 and later) are available from the public NsTut Maven repository without credentials. Select the exact loader and Minecraft version:

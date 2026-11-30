@@ -33,6 +33,20 @@ class SemanticActionTest {
             }
         }
     }
+    @Test void rejectsTranslucentGlyphsAndChecksCustomBoundaries() {
+        var paint=new com.nstut.openui.theme.ButtonAppearance.Paint(0xFF000000,0xFFFFFFFF,0x40FFFFFF,0x40FFFFFF);
+        assertTrue(com.nstut.openui.debug.ButtonVisualAudit.inspect(Role.CUSTOM,paint,0xFF000000,true,true)
+                .stream().anyMatch(s->s.contains("label contrast")));
+        var probe=new com.nstut.openui.debug.ButtonRenderProbe(20,10,0xFF000000);
+        probe.fill(0,0,20,10,0xFF000000);
+        probe.text(0xFFFFFFFF); probe.text(0x40FFFFFF);
+        assertTrue(probe.inspect(Role.CUSTOM,true,true,Theme.dark().colors()).stream().anyMatch(s->s.contains("rendered label contrast")));
+        var colors=new com.nstut.openui.theme.ColorScheme(0,0xFF858690,0xFF858690,0xFF858690,0,
+                0xFF858690,0xFF858690,0xFF858690,0xFF858690,0,0,0,0xFFFFFFFF,0xFFFFFFFF,0xFFFFFFFF);
+        int border=com.nstut.openui.theme.ButtonAppearance.visibleBoundary(colors,0xFF858690);
+        assertTrue(com.nstut.openui.theme.ButtonAppearance.contrast(border,colors.surface())>=3);
+        assertEquals(21.0,com.nstut.openui.theme.ButtonAppearance.textContrast(0x00FFFFFF,0xFF000000),0.001);
+    }
     @Test void rejectsVisibleRedCancelAndInvisibleNeutralAction() {
         var cancel=Ui.cancelButton("Cancel",()->{});
         cancel.theme(Theme.dark());

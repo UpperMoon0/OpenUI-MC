@@ -38,8 +38,10 @@ public final class ActionAudit {
         for(float hover:new float[]{0,.5f,1})
         for(int background:new int[]{c.shell(),c.surface(),c.surfaceRaised()}) {
             ButtonAppearance.Paint paint=button.appearance(hover,enabled,focused);
-            for(String issue:ButtonVisualAudit.inspect(expected,paint,background,enabled,!button.getLabel().getString().isEmpty(),c))
+            for(String issue:ButtonVisualAudit.inspect(expected,paint,background,enabled,button.drawsPrimaryLabel(),c))
                 issues.add("enabled="+enabled+" focus="+focused+" hover="+hover+" "+issue);
+            if(enabled && button.drawsSecondaryLabel() && ButtonAppearance.textContrast(paint.secondaryText(),ButtonAppearance.over(paint.fill(),background))<4.5)
+                issues.add("secondary label contrast < 4.5");
         }
         return issues;
     }

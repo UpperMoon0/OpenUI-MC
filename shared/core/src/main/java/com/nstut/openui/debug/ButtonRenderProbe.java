@@ -40,7 +40,7 @@ public final class ButtonRenderProbe {
                 background,enabled,hasText,colors));
         if(enabled && hasText)
             for(int color:textColors)
-                if(ButtonAppearance.contrast(color,fill)<4.5)
+                if(ButtonAppearance.textContrast(color,fill)<4.5)
                     issues.add("rendered label contrast < 4.5");
         return issues;
     }

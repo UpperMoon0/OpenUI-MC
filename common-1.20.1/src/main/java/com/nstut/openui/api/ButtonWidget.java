@@ -217,6 +217,12 @@ public class ButtonWidget extends UIComponent {
         int btnRadius = customRadius >= 0 ? customRadius : t.buttonTheme().radius();
         UiRender.roundedOutline(g, x, y, width, height, btnRadius, fillColor, outline);
 
+        // Focus remains distinguishable even when its border resolves to the idle fallback.
+        if (isFocused() && enabled && width>8 && height>6) {
+            int focusBackground=ButtonAppearance.over(fillColor,colors.surface());
+            UiRender.roundedRect(g,x+4,y+2,width-8,2,1,
+                    ButtonAppearance.readableText(focusBackground,colors.primary()));
+        }
         if (active && activeIndicator) {
             UiRender.roundedRect(g, x + 2, y + 3, 2, Math.max(2, height - 6), 1, colors.primary());
         }
@@ -246,6 +252,17 @@ public class ButtonWidget extends UIComponent {
     }
 
     /** Actual paint resolver used by rendering and reusable UI audits. Hover is 0..1 (eased). */
+    public boolean drawsPrimaryLabel() {
+        if(content!=null)return false;
+        String[] lines=getLabel().getString().split("\\n",-1);
+        return !(lines.length>=2?lines[1]:lines[0]).isEmpty();
+    }
+    public boolean drawsSecondaryLabel() {
+        if(content!=null)return false;
+        String[] lines=getLabel().getString().split("\\n",-1);
+        return lines.length>=2 && !lines[0].isEmpty();
+    }
+
     public ButtonAppearance.Paint appearance(float eased, boolean enabled, boolean focused) {
         ColorScheme colors = theme().colors();
         int normalCol = customNormalColor != null ? customNormalColor : switch (variant) {

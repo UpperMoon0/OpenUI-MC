@@ -18,7 +18,7 @@ public final class ButtonVisualAudit {
         int border=ButtonAppearance.over(paint.border(),background);
         double boundary=Math.max(ButtonAppearance.contrast(fill,background),ButtonAppearance.contrast(border,background));
         if(boundary<3) issues.add("button boundary contrast "+boundary+" < 3");
-        if(enabled && hasText && ButtonAppearance.contrast(paint.text(),fill)<4.5)
+        if(enabled && hasText && ButtonAppearance.textContrast(paint.text(),fill)<4.5)
             issues.add("button label contrast < 4.5");
         if(enabled && expected!=Role.CUSTOM) {
             if((paint.fill()>>>24)!=255) issues.add("semantic action has no opaque surface");

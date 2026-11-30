@@ -21,15 +21,32 @@ public final class ButtonAppearance {
         double c=channel/255.0;
         return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
     }
+    /** Vanilla fonts treat alpha values 0..3 as unspecified/opaque. */
+    public static double textContrast(int color,int background) {
+        int normalized=(color>>>24)<=3 ? color|0xFF000000 : color;
+        return contrast(over(normalized,background),background);
+    }
     public static int readableText(int background,int preferred) {
-        if(contrast(background,preferred)>=4.5)return preferred;
+        if(textContrast(preferred,background)>=4.5)return preferred;
         return contrast(background,0xFFFFFFFF)>contrast(background,0xFF000000)?0xFFFFFFFF:0xFF000000;
     }
     public static int visibleBoundary(ColorScheme c,int preferred) {
-        if(contrast(over(preferred,c.shell()),c.shell())>=3 &&
-           contrast(over(preferred,c.surface()),c.surface())>=3 &&
-           contrast(over(preferred,c.surfaceRaised()),c.surfaceRaised())>=3)return preferred;
-        return luminance(c.surface()) < .18 ? 0xFF858690 : 0xFF656671;
+        if(boundaryContrast(c,preferred)>=3)return preferred;
+        // Select a neutral fallback against all three actual backgrounds.
+        // Some mixed-lightness palettes cannot satisfy every background with one color.
+        int best=0xFF000000;
+        double score=boundaryContrast(c,best);
+        for(int i=1;i<=255;i++){
+            int candidate=0xFF000000 | i<<16 | i<<8 | i;
+            double next=boundaryContrast(c,candidate);
+            if(next>score){best=candidate;score=next;}
+        }
+        return best;
+    }
+    private static double boundaryContrast(ColorScheme c,int color) {
+        return Math.min(contrast(over(color,c.shell()),c.shell()),
+                Math.min(contrast(over(color,c.surface()),c.surface()),
+                         contrast(over(color,c.surfaceRaised()),c.surfaceRaised())));
     }
     public static int accentFill(ColorScheme c,int color) {
         // Retain semantic hue and a readable foreground on bright accent themes.
