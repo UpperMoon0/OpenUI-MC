@@ -145,3 +145,5 @@ Minecraft 26.1.2 extracts render state rather than issuing the older immediate G
 - Run the consuming mod on the exact published loader/version pair.
 
 For framework internals and custom component rules, continue with the [Framework Guide](FRAMEWORK.md). For available factories and systems, see the [API Reference](API_REFERENCE.md).
+
+Semantic action factories use plain, localized labels and own the foreground color. Component styling and inline Minecraft formatting are ignored for these labels; use ordinary buttons or separately audited composite content for rich typography.

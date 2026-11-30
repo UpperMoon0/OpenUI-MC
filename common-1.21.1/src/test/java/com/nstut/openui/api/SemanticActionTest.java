@@ -33,6 +33,27 @@ class SemanticActionTest {
             }
         }
     }
+    @Test void semanticLabelsCannotOverrideResolvedForeground() {
+        var source=net.minecraft.network.chat.Component.literal("Confirm")
+                .withStyle(net.minecraft.ChatFormatting.BLACK)
+                .append(net.minecraft.network.chat.Component.literal(" nested")
+                        .withStyle(net.minecraft.ChatFormatting.RED))
+                .append(net.minecraft.network.chat.Component.literal(" §0inline§r"));
+        var button=Ui.confirmButton(()->source,()->{});
+        button.theme(Theme.dark());
+        assertEquals(net.minecraft.network.chat.Component.literal("Confirm nested inline"),button.renderedLabel());
+        assertSame(source,button.getLabel());
+        assertEquals(net.minecraft.ChatFormatting.BLACK.getColor().intValue(),source.getStyle().getColor().getValue());
+        assertTrue(ActionAudit.inspect(button,Role.CONFIRM).isEmpty());
+        button.setLabel(net.minecraft.network.chat.Component.literal("§0\n§0"));
+        assertFalse(button.drawsPrimaryLabel());
+        assertFalse(button.drawsSecondaryLabel());
+        button.setLabel(source);
+        button.textColor(0x40FFFFFF);
+        assertTrue(ActionAudit.inspect(button,Role.CONFIRM).stream().anyMatch(s->s.contains("label contrast")));
+        var ordinary=Ui.button(source,()->{});
+        assertSame(source,ordinary.renderedLabel());
+    }
     @Test void rejectsTranslucentGlyphsAndChecksCustomBoundaries() {
         var paint=new com.nstut.openui.theme.ButtonAppearance.Paint(0xFF000000,0xFFFFFFFF,0x40FFFFFF,0x40FFFFFF);
         assertTrue(com.nstut.openui.debug.ButtonVisualAudit.inspect(Role.CUSTOM,paint,0xFF000000,true,true)

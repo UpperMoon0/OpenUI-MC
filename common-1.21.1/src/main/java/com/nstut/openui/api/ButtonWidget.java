@@ -138,6 +138,17 @@ public class ButtonWidget extends UIComponent {
         return labelSupplier != null ? labelSupplier.get() : Component.empty();
     }
 
+    /**
+     * Semantic actions own their label foreground. Resolve translations and
+     * siblings to plain text, stripping inline Minecraft formatting codes too.
+     * Ordinary buttons retain their caller-provided Component styles.
+     */
+    public Component renderedLabel() {
+        Component label = getLabel();
+        return action == null ? label : Component.literal(label.getString()
+                .replaceAll("\\u00a7[^\\r\\n]|\\u00a7", ""));
+    }
+
     @Override
     public int preferredWidth(Font font) {
         if(content!=null) return content.preferredWidth(font)+8;
@@ -149,9 +160,9 @@ public class ButtonWidget extends UIComponent {
         };
         int textWidth = 40;
         try {
-            textWidth = font.width(getLabel());
+            textWidth = font.width(renderedLabel());
         } catch (Throwable ignored) {
-            textWidth = getLabel().getString().length() * 6;
+            textWidth = renderedLabel().getString().length() * 6;
         }
         return Math.max(40, textWidth + basePadding);
     }
@@ -165,7 +176,7 @@ public class ButtonWidget extends UIComponent {
             case LARGE -> t.buttonTheme().heightLg();
             case MEDIUM -> t.buttonTheme().heightMd();
         };
-        if (getLabel().getString().contains("\n")) {
+        if (renderedLabel().getString().contains("\n")) {
             return 22;
         }
         return baseHeight;
@@ -228,7 +239,7 @@ public class ButtonWidget extends UIComponent {
         }
 
         if(content!=null) { content.render(g,font,mx,my,pt); return; }
-        Component comp = getLabel();
+        Component comp = renderedLabel();
         String str = comp.getString();
         String[] lines = str.split("\n", -1);
         int finalTextColor = paint.text();
@@ -254,12 +265,12 @@ public class ButtonWidget extends UIComponent {
     /** Actual paint resolver used by rendering and reusable UI audits. Hover is 0..1 (eased). */
     public boolean drawsPrimaryLabel() {
         if(content!=null)return false;
-        String[] lines=getLabel().getString().split("\\n",-1);
+        String[] lines=renderedLabel().getString().split("\\n",-1);
         return !(lines.length>=2?lines[1]:lines[0]).isEmpty();
     }
     public boolean drawsSecondaryLabel() {
         if(content!=null)return false;
-        String[] lines=getLabel().getString().split("\\n",-1);
+        String[] lines=renderedLabel().getString().split("\\n",-1);
         return lines.length>=2 && !lines[0].isEmpty();
     }
 
