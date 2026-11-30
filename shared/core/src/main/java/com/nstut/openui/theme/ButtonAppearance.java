@@ -21,10 +21,13 @@ public final class ButtonAppearance {
         double c=channel/255.0;
         return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
     }
-    /** Vanilla fonts treat alpha values 0..3 as unspecified/opaque. */
+    /** Older vanilla fonts treat alpha values 0..3 as unspecified/opaque. */
+    public static int legacyGlyphColor(int color) {
+        return (color>>>24)<=3 ? color|0xFF000000 : color;
+    }
+    /** Contrast of the resolved (renderer-normalized, if necessary) glyph. */
     public static double textContrast(int color,int background) {
-        int normalized=(color>>>24)<=3 ? color|0xFF000000 : color;
-        return contrast(over(normalized,background),background);
+        return contrast(over(color,background),background);
     }
     public static int readableText(int background,int preferred) {
         if(textContrast(preferred,background)>=4.5)return preferred;

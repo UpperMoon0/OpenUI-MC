@@ -45,7 +45,11 @@ class SemanticActionTest {
                 0xFF858690,0xFF858690,0xFF858690,0xFF858690,0,0,0,0xFFFFFFFF,0xFFFFFFFF,0xFFFFFFFF);
         int border=com.nstut.openui.theme.ButtonAppearance.visibleBoundary(colors,0xFF858690);
         assertTrue(com.nstut.openui.theme.ButtonAppearance.contrast(border,colors.surface())>=3);
-        assertEquals(21.0,com.nstut.openui.theme.ButtonAppearance.textContrast(0x00FFFFFF,0xFF000000),0.001);
+        assertEquals(1.0,com.nstut.openui.theme.ButtonAppearance.textContrast(0x00FFFFFF,0xFF000000),0.001);
+        assertEquals(21.0,com.nstut.openui.theme.ButtonAppearance.textContrast(
+                com.nstut.openui.theme.ButtonAppearance.legacyGlyphColor(0x00FFFFFF),0xFF000000),0.001);
+        var transparent=Ui.button("Label",()->{}).textColor(0x00FFFFFF);
+        assertEquals(0x00FFFFFF,transparent.appearance(0,true,false).text());
     }
     @Test void rejectsVisibleRedCancelAndInvisibleNeutralAction() {
         var cancel=Ui.cancelButton("Cancel",()->{});

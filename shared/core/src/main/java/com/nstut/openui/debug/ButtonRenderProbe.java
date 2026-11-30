@@ -15,7 +15,13 @@ public final class ButtonRenderProbe {
     private final int[] pixels;
     private final List<Integer> textColors=new ArrayList<>();
     private int fills;
+    private final boolean legacyFontAlpha;
     public ButtonRenderProbe(int width,int height,int background) {
+        this(width,height,background,false);
+    }
+    /** Use legacyFontAlpha for native Font implementations that normalize alpha 0..3. */
+    public ButtonRenderProbe(int width,int height,int background,boolean legacyFontAlpha) {
+        this.legacyFontAlpha=legacyFontAlpha;
         if(width<=0 || height<=0)throw new IllegalArgumentException("Empty paint region");
         this.width=width;this.height=height;this.background=background;
         pixels=new int[Math.multiplyExact(width,height)];
@@ -29,7 +35,7 @@ public final class ButtonRenderProbe {
                 pixels[index]=ButtonAppearance.over(color,pixels[index]);
             }
     }
-    public void text(int color) { textColors.add(color); }
+    public void text(int color) { textColors.add(legacyFontAlpha?ButtonAppearance.legacyGlyphColor(color):color); }
     public List<String> inspect(ButtonVisualAudit.Role expected,boolean enabled,boolean hasText,ColorScheme colors) {
         List<String> issues=new ArrayList<>();
         if(fills==0)issues.add("renderer emitted no button surface");
@@ -38,7 +44,7 @@ public final class ButtonRenderProbe {
         int text=textColors.isEmpty()?fill:textColors.get(0);
         issues.addAll(ButtonVisualAudit.inspect(expected,new ButtonAppearance.Paint(fill,border,text,text),
                 background,enabled,hasText,colors));
-        if(enabled && hasText)
+        if(enabled)
             for(int color:textColors)
                 if(ButtonAppearance.textContrast(color,fill)<4.5)
                     issues.add("rendered label contrast < 4.5");

@@ -312,7 +312,8 @@ public class ButtonWidget extends UIComponent {
             finalTextColor = ButtonAppearance.readableText(background, textCol);
             secondaryTextColor = ButtonAppearance.readableText(background, colors.onSurfaceMuted());
         }
-        return new ButtonAppearance.Paint(fillColor, outline, finalTextColor, secondaryTextColor);
+        return new ButtonAppearance.Paint(fillColor, outline, ButtonAppearance.legacyGlyphColor(finalTextColor),
+                ButtonAppearance.legacyGlyphColor(secondaryTextColor));
     }
 
     static int contrastTextColor(int background, int preferred, int alternate) {
