@@ -19,13 +19,15 @@ public final class SettingsScreen extends UiScreen {
         return Ui.column(
             Ui.heading("Settings"),
             Ui.checkbox("Enabled", enabled),
-            Ui.button("Done", this::onClose).primary()
+            Ui.confirmButton("Done", this::onClose)
         ).gap(8);
     }
 }
 ```
 
 `UiRuntime` mounts and unmounts the tree, measures and lays it out, renders it, dispatches input, advances animations, manages focus and overlays, and registers native widgets. Components can override `onMount()` and `onUnmount()` for resources and subscriptions. Mutating structure calls build invalidation; size-affecting changes call layout invalidation; visual-only changes call paint invalidation.
+
+Use semantic action factories for standard confirm, cancel, close, destructive and secondary actions; see the [API reference](API_REFERENCE.md#semantic-actions-and-paint-audits) for paint audits and custom theme limitations.
 
 Root and overlay layout use separate dirty flags. A root or viewport layout request also invalidates overlays, while `requestOverlayLayout()` updates overlay geometry without measuring the application tree. Cursor-following feedback, tooltips, and other overlay-only movement should use the overlay-specific path.
 

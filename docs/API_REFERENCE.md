@@ -31,7 +31,7 @@ This is a practical catalog of the public framework surface. The canonical signa
 ## Content and input controls
 
 - Text: `text`, `heading`, `title`, and signal-bound `SignalText`.
-- Actions: `button`, semantic button variants, and icons from items, textures, glyphs, or custom renderers.
+- Actions: `button`, `confirmButton`, `cancelButton`, `closeButton`, `destructiveButton`, `secondaryButton`, and icons from items, textures, glyphs, or custom renderers.
 - Fields: `textField`, `checkbox`, `toggle`, `slider`, `select`, and `radio`.
 - Navigation/content: `tabs`, `switcher`, `card`, `badge`, and `chip`.
 - Data: `table`, `lineChart`, `areaChart`, `barChart`, and `sparkline`.
@@ -42,6 +42,14 @@ This is a practical catalog of the public framework surface. The canonical signa
 Stable keys are important for retained tables, grids, and lists. When a table signal emits a new item instance for the same logical key, OpenUI recreates that retained cell so updated display data is not stale.
 
 For virtual collections, the same key with an equal item reuses its cell; a changed item recreates it; duplicate keys are safely disambiguated by visible index.
+
+### Semantic actions and paint audits
+
+Use `Ui.confirmButton(label, callback)` for affirmative actions, `cancelButton`/`closeButton` for neutral dismissals, `destructiveButton` for destructive actions, and `secondaryButton` for neutral alternatives. `ButtonWidget.action(Action)` selects the matching visual variant; do not override it with a conflicting variant.
+
+`ActionAudit.inspect(button, ButtonVisualAudit.Role.CONFIRM)` returns a list of issues (empty on success) across enabled/disabled, idle/hover/focus and shell/surface/raised backgrounds. It validates semantic paint and the composited contrast of the actual nonempty primary and secondary label lines. Custom composite content must be audited separately. `ButtonRenderProbe` collects software fills and text colors for lower-level renderer tests; pass its legacy-font flag when probing an older Font path that normalizes alpha 0–3 to opaque. Modern extracted GUI paths preserve explicit alpha. The generic `ButtonVisualAudit.inspect` expects already renderer-resolved paint.
+
+Idle borders use a fallback chosen across the theme backgrounds. Incompatible mixed-lightness palettes can still fail a single-color boundary check; use the audit rather than assuming arbitrary themes meet contrast thresholds. Focus has an additional inset indicator.
 
 ## Reactive state
 

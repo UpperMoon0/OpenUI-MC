@@ -50,8 +50,8 @@ public final class ProfileScreen extends UiScreen {
                 Ui.textField(name).placeholder("Display name"),
                 Ui.checkbox("Notifications", notifications),
                 Ui.row(
-                    Ui.button("Cancel", this::onClose),
-                    Ui.button("Save", this::save).primary()
+                    Ui.cancelButton("Cancel", this::onClose),
+                    Ui.confirmButton("Save", this::save)
                 ).gap(6)
             ).gap(8)
         );
