@@ -34,6 +34,12 @@ public final class ButtonAppearance {
         if(boundaryContrast(c,preferred)>=3)return preferred;
         // Select a neutral fallback against all three actual backgrounds.
         // Some mixed-lightness palettes cannot satisfy every background with one color.
+        return FALLBACKS.computeIfAbsent(c,ButtonAppearance::findBoundary);
+    }
+    // Themes are reused during rendering; do not scan the palette per frame.
+    private static final java.util.Map<ColorScheme,Integer> FALLBACKS =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static int findBoundary(ColorScheme c) {
         int best=0xFF000000;
         double score=boundaryContrast(c,best);
         for(int i=1;i<=255;i++){
