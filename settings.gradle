@@ -24,6 +24,12 @@ def consumerE2eTargets = [
         'neoforge-26.1.2'
 ] as Set
 def requestedTasks = gradle.startParameter.taskNames
+// The standalone parity check uses source files only. The native lane runs it
+// three times and has no reason to initialize Loom or unrelated toolchains.
+if (requestedTasks && requestedTasks.every { it in ['checkLegacySourceParity', ':checkLegacySourceParity'] }) {
+    return
+}
+
 def targetedProjects = requestedTasks
         .findAll { it.startsWith(':') }
         .collect { it.split(':')[1] }
