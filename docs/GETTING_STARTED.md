@@ -23,7 +23,7 @@ dependencies {
 }
 ```
 
-Available artifact ids are `openui-mc-fabric-1.20.1`, `openui-mc-forge-1.20.1`, `openui-mc-fabric-1.21.1`, `openui-mc-neoforge-1.21.1`, and `openui-mc-neoforge-26.1.2`. Use the loader's normal dependency configuration (`fg.deobf(...)` for Forge 1.20.1, `modImplementation` for Fabric, and the normal NeoForge mod dependency form).
+Use `com.nstut:openui-mc-<module>:<version>` for any [supported loader and Minecraft version](../README.md#supported-targets). This includes the standalone targets, such as `openui-mc-forge-1.12.2` and `openui-mc-fabric-26.2`. Use the loader's normal dependency configuration (`fg.deobf(...)` for Forge 1.20.1, `modImplementation` for Fabric, and the normal NeoForge mod dependency form).
 
 For OpenUI development, a Gradle composite build is still useful: keep `OpenUI-MC/` beside the consuming project and substitute the matching loader module in `settings.gradle`.
 

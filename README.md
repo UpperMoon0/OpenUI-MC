@@ -55,7 +55,7 @@ dependencies {
 }
 ```
 
-Published artifact ids are `openui-mc-fabric-1.20.1`, `openui-mc-forge-1.20.1`, `openui-mc-fabric-1.21.1`, `openui-mc-neoforge-1.21.1`, and `openui-mc-neoforge-26.1.2`. Set `openui_version` to the release you use. For Forge 1.20.1, wrap the coordinate with `fg.deobf(...)`; for Fabric, use `modImplementation`.
+Every target in the table is available as `com.nstut:openui-mc-<module>:<version>`. For example, Forge 1.12.2 uses `openui-mc-forge-1.12.2`, and Fabric 26.2 uses `openui-mc-fabric-26.2`. Set `openui_version` to the release you use. For Forge 1.20.1, wrap the coordinate with `fg.deobf(...)`; for Fabric, use `modImplementation`.
 
 For local OpenUI development only, a composite build can substitute the generic `com.nstut:openui-mc` coordinate with the matching local loader module:
 
