@@ -203,7 +203,7 @@ class LayoutRegressionTest {
 
     @Test
     void routedWrappedTextReservesHeightOnFirstLayoutAndAfterResize() {
-        Font font = new Font(null, false) {
+        Font font = new Font(null) {
             @Override public int width(net.minecraft.network.chat.FormattedText text) {
                 return text.getString().length()*6;
             }

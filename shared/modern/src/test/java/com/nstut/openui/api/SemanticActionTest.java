@@ -19,7 +19,7 @@ class SemanticActionTest {
                 button.theme(theme);
                 assertEquals(java.util.Collections.emptyList(),ActionAudit.inspect(button,role),role.toString());
             }
-            try (var runtime=new UiRuntime(new Font(null,false),new NativeWidgetHost(){
+            try (var runtime=new UiRuntime(new Font(null),new NativeWidgetHost(){
                 public void add(AbstractWidget widget){}
                 public void remove(AbstractWidget widget){}
             })) {
@@ -43,7 +43,7 @@ class SemanticActionTest {
         button.theme(Theme.dark());
         assertEquals(net.minecraft.network.chat.Component.literal("Confirm nested inline"),button.renderedLabel());
         assertSame(source,button.getLabel());
-        assertEquals(net.minecraft.ChatFormatting.BLACK.getColor().intValue(),source.getStyle().getColor().getValue());
+        assertEquals(0x000000,source.getStyle().getColor().getValue());
         assertTrue(ActionAudit.inspect(button,Role.CONFIRM).isEmpty());
         button.setLabel(net.minecraft.network.chat.Component.literal("§0\n§0"));
         assertFalse(button.drawsPrimaryLabel());
