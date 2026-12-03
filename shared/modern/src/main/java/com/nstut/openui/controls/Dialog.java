@@ -99,21 +99,21 @@ public final class Dialog {
         OverlayHandle[] handleRef = new OverlayHandle[1];
         boolean[] actionTaken = new boolean[1];
 
-        ButtonWidget cancelBtn = Ui.button(Component.translatable("gui.cancel"), () -> {
+        ButtonWidget cancelBtn = Ui.cancelButton(Component.translatable("gui.cancel"), () -> {
             if (!actionTaken[0]) {
                 actionTaken[0] = true;
                 if (handleRef[0] != null) handleRef[0].close();
                 if (cancel != null) cancel.run();
             }
-        }).ghost();
+        });
 
-        ButtonWidget confirmBtn = Ui.button(Component.translatable("gui.ok"), () -> {
+        ButtonWidget confirmBtn = Ui.confirmButton(Component.translatable("gui.ok"), () -> {
             if (!actionTaken[0]) {
                 actionTaken[0] = true;
                 if (handleRef[0] != null) handleRef[0].close();
                 if (confirm != null) confirm.run();
             }
-        }).primary();
+        });
 
         card.addChild(Ui.column(
                 Ui.heading(title),
@@ -137,13 +137,13 @@ public final class Dialog {
         OverlayHandle[] handleRef = new OverlayHandle[1];
         boolean[] actionTaken = new boolean[1];
 
-        ButtonWidget okBtn = Ui.button(Component.translatable("gui.ok"), () -> {
+        ButtonWidget okBtn = Ui.confirmButton(Component.translatable("gui.ok"), () -> {
             if (!actionTaken[0]) {
                 actionTaken[0] = true;
                 if (handleRef[0] != null) handleRef[0].close();
                 if (onOk != null) onOk.run();
             }
-        }).primary();
+        });
 
         card.addChild(Ui.column(
                 Ui.heading(title),
@@ -172,8 +172,8 @@ public final class Dialog {
                 Ui.heading(title),
                 Ui.text(message),
                 Ui.row(
-                        Ui.button(Component.translatable("gui.cancel"), cancel).ghost(),
-                        Ui.button(Component.translatable("gui.ok"), confirm).primary()
+                        Ui.cancelButton(Component.translatable("gui.cancel"), cancel),
+                        Ui.confirmButton(Component.translatable("gui.ok"), confirm)
                 ).gap(6).justify(com.nstut.openui.layout.Justification.END)
         ).gap(10));
         card.width(220).minHeight(76);

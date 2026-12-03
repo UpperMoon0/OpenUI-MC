@@ -315,4 +315,44 @@ class OverlayFocusTest {
         assertTrue(runtime.overlays().suppressesUnderlyingTooltips(160, 60),
                 "A non-blocking overlay suppresses tooltips underneath itself");
     }
+
+    @Test
+    void modalTooltipAppearsAfterDwellWithoutLeakingUnderlyingHelpOrCapturingPointer() {
+        try (UiRuntime runtime = new UiRuntime(new Font(null), dummyHost)) {
+            UIComponent behind = card(0, 0, 300, 200).tooltip("Underlying help");
+            runtime.setRoot(behind);
+            runtime.setViewport(0, 0, 300, 200);
+            behind.layoutTree(new Font(null), 0, 0, 300, 200);
+            UIComponent modal = card(50, 50, 120, 80).tooltip("Modal row help");
+            OverlayHandle handle = runtime.overlays().show(OverlayLayer.MODAL, modal);
+            runtime.overlays().layout(new Font(null), 0, 0, 300, 200);
+            runtime.updateTooltipTracking(60, 60, 0);
+            assertEquals(1, runtime.overlays().size());
+            runtime.updateTooltipTracking(60, 60, 300_000_000L);
+            assertEquals(2, runtime.overlays().size(), "Modal tooltip must actually open");
+            assertTrue(runtime.overlays().components().stream().anyMatch(
+                    c -> c instanceof com.nstut.openui.controls.Tooltip));
+            // A tooltip spanning the pointer must not be an input target.
+            UIComponent passive = card(50, 50, 120, 80);
+            OverlayHandle passiveHandle = runtime.overlays().show(OverlayLayer.TOOLTIP, passive);
+            passive.layoutTree(new Font(null), 0, 0, 300, 200);
+            assertSame(modal, runtime.overlays().hitTest(60, 60));
+            passiveHandle.close();
+            runtime.updateTooltipTracking(10, 10, 400_000_000L);
+            runtime.updateTooltipTracking(10, 10, 800_000_000L);
+            assertEquals(1, runtime.overlays().size(), "Outside the modal, no help may leak");
+            runtime.updateTooltipTracking(60, 60, 900_000_000L);
+            runtime.updateTooltipTracking(60, 60, 1_200_000_000L);
+            assertEquals(2, runtime.overlays().size());
+            handle.close();
+            assertEquals(0, runtime.overlays().size(), "Closing modal removes its tooltip");
+            try {
+                runtime.overlays().show(OverlayLayer.MODAL, card(50, 50, 120, 80));
+                runtime.overlays().layout(new Font(null), 0, 0, 300, 200);
+                runtime.updateTooltipTracking(10, 10, 1_300_000_000L);
+                runtime.updateTooltipTracking(10, 10, 1_700_000_000L);
+                assertEquals(1, runtime.overlays().size(), "Underlying root tooltip must remain hidden");
+            } finally { runtime.overlays().close(); }
+        }
+    }
 }

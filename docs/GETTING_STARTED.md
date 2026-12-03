@@ -23,7 +23,7 @@ dependencies {
 }
 ```
 
-Available artifact ids are `openui-mc-fabric-1.20.1`, `openui-mc-forge-1.20.1`, `openui-mc-fabric-1.21.1`, `openui-mc-neoforge-1.21.1`, and `openui-mc-neoforge-26.1.2`. Use the loader's normal dependency configuration (`fg.deobf(...)` for Forge 1.20.1, `modImplementation` for Fabric, and the normal NeoForge mod dependency form).
+Use `com.nstut:openui-mc-<module>:<version>` for any [supported loader and Minecraft version](../README.md#supported-targets). This includes the standalone targets, such as `openui-mc-forge-1.12.2` and `openui-mc-fabric-26.2`. Use the loader's normal dependency configuration (`fg.deobf(...)` for Forge 1.20.1, `modImplementation` for Fabric, and the normal NeoForge mod dependency form).
 
 For OpenUI development, a Gradle composite build is still useful: keep `OpenUI-MC/` beside the consuming project and substitute the matching loader module in `settings.gradle`.
 
@@ -50,8 +50,8 @@ public final class ProfileScreen extends UiScreen {
                 Ui.textField(name).placeholder("Display name"),
                 Ui.checkbox("Notifications", notifications),
                 Ui.row(
-                    Ui.button("Cancel", this::onClose),
-                    Ui.button("Save", this::save).primary()
+                    Ui.cancelButton("Cancel", this::onClose),
+                    Ui.confirmButton("Save", this::save)
                 ).gap(6)
             ).gap(8)
         );
@@ -145,3 +145,5 @@ Minecraft 26.1.2 extracts render state rather than issuing the older immediate G
 - Run the consuming mod on the exact published loader/version pair.
 
 For framework internals and custom component rules, continue with the [Framework Guide](FRAMEWORK.md). For available factories and systems, see the [API Reference](API_REFERENCE.md).
+
+Semantic action factories use plain, localized labels and own the foreground color. Component styling and inline Minecraft formatting are ignored for these labels; use ordinary buttons or separately audited composite content for rich typography.

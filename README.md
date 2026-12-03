@@ -32,6 +32,8 @@ The new 1.12.2, 1.16.5 and 26.2 targets use separate native builds. See [toolcha
 - `UiScreen` and `UiContainerScreen` adapters that own Minecraft lifecycle and input forwarding
 - Semantic, no-shadow text and badge rendering with contrast-aware light and dark themes
 
+Semantic action factories include confirm, cancel, close, destructive and secondary buttons. For custom themes and ARGB label overrides, use the button visual audits to check composited glyph contrast (including both rendered lines and native font alpha rules (legacy normalization vs. explicit 26.x alpha)), idle boundaries and semantic palettes. The single-color outline fallback maximizes worst-case contrast across shell, surface and raised surface; incompatible mixed-lightness palettes may still fail the audit. Focus also draws an inset indicator. Composite button children require their own content audits.
+
 ## Quick start
 
 Released OpenUI artifacts (0.0.17 and later) are available from the public NsTut Maven repository without credentials. Select the exact loader and Minecraft version:
@@ -53,7 +55,7 @@ dependencies {
 }
 ```
 
-Published artifact ids are `openui-mc-fabric-1.20.1`, `openui-mc-forge-1.20.1`, `openui-mc-fabric-1.21.1`, `openui-mc-neoforge-1.21.1`, and `openui-mc-neoforge-26.1.2`. Set `openui_version` to the release you use. For Forge 1.20.1, wrap the coordinate with `fg.deobf(...)`; for Fabric, use `modImplementation`.
+Every target in the table is available as `com.nstut:openui-mc-<module>:<version>`. For example, Forge 1.12.2 uses `openui-mc-forge-1.12.2`, and Fabric 26.2 uses `openui-mc-fabric-26.2`. Set `openui_version` to the release you use. For Forge 1.20.1, wrap the coordinate with `fg.deobf(...)`; for Fabric, use `modImplementation`.
 
 For local OpenUI development only, a composite build can substitute the generic `com.nstut:openui-mc` coordinate with the matching local loader module:
 

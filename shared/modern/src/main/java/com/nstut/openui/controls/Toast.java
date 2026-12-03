@@ -53,7 +53,7 @@ public class Toast extends UIComponent {
         this.durationMillis = durationMillis;
         this.onDismiss = onDismiss;
 
-        this.closeButton = Ui.button("✕", this::dismiss).ghost().small();
+        this.closeButton = Ui.closeButton("✕", this::dismiss).small();
         addChild(closeButton);
     }
 

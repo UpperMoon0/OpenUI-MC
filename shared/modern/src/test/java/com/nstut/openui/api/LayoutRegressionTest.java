@@ -200,4 +200,33 @@ class LayoutRegressionTest {
         assertEquals(viewport, scroll.getHeight());
         assertEquals(500, scroll.content().getHeight());
     }
+
+    @Test
+    void routedWrappedTextReservesHeightOnFirstLayoutAndAfterResize() {
+        Font font = new Font(null) {
+            @Override public int width(net.minecraft.network.chat.FormattedText text) {
+                return text.getString().length()*6;
+            }
+            @Override public java.util.List<net.minecraft.util.FormattedCharSequence> split(
+                    net.minecraft.network.chat.FormattedText text, int maxWidth) {
+                int length=text.getString().length();
+                int chars=Math.max(1,maxWidth/6);
+                return java.util.Collections.nCopies(Math.max(1,(length+chars-1)/chars),
+                    net.minecraft.util.FormattedCharSequence.EMPTY);
+            }
+        };
+        var help = Ui.text("A long explanation of the selected mode that must wrap at narrow widths.").wrap();
+        var route=Signals.of("long");
+        var switcher=Ui.switcher(route).when("short",()->Ui.text("Short").wrap()).when("long",()->help).fillWidth();
+        var footer=new FixedBox(50,20);
+        var form=Ui.column(switcher,footer).gap(8);
+        for(int w:new int[]{180,300,90,420}) {
+            form.layoutTree(font,0,0,w,300);
+            assertTrue(help.getHeight()>=help.preferredHeight(font),"Wrapped content underallocated at width "+w);
+            assertEquals(help.getY()+help.preferredHeight(font)+8,footer.getY(),"First layout must preserve exact gap");
+            int first=footer.getY();
+            form.layoutTree(font,0,0,w,300);
+            assertEquals(first,footer.getY(),"Unchanged relayout must not move footer");
+        }
+    }
 }
