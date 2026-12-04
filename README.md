@@ -122,6 +122,8 @@ Build one target with, for example:
 
 Output jars are written to each loader module's `build/libs/` directory. Jenkins runs native PR and main acceptance. A signed version-changing main push triggers the protected publisher after all required suites pass: immutable Maven artifacts are verified at the public NsTut repository, followed by CurseForge and GitHub Release assets. Older versions are not automatically mirrored; source-pinned local builds remain supported.
 
+For an unchanged owner PR, the protected Jenkins operator can resume selected native suites from the same signed campaign and deployed control revision. A `consumer-binary-smoke` retry can reuse its verified Maven producers; invalidating a producer also reruns dependent consumers. Selective resume does not publish a release.
+
 ## Links
 
 - [CurseForge description](curseforge.md)
