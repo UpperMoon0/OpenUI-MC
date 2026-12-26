@@ -307,10 +307,11 @@ public class ButtonWidget extends UIComponent {
         if (!ghost) idle = ButtonAppearance.visibleBoundary(colors, idle);
         int outline = idle;
         if (enabled && (focused || active)) {
-            int accent = active && !focused ? colors.primaryDim() : colors.primary();
-            outline = ButtonAppearance.visibleBoundary(colors, accent);
-            if (outline == idle) outline = ButtonAppearance.visibleBoundary(colors,
-                    focused ? colors.onSurface() : colors.primary());
+            // Selection already uses the hover fill. Reserve the focus edge for navigation.
+            int focusEdge = ButtonAppearance.visibleBoundary(colors, colors.primary());
+            if (focusEdge == idle) focusEdge = ButtonAppearance.visibleBoundary(colors, colors.onSurface());
+            int selectedEdge = ButtonAppearance.visibleBoundary(colors, colors.primaryDim());
+            outline = focused ? focusEdge : (selectedEdge == focusEdge ? idle : selectedEdge);
         } else if (enabled && eased > 0) {
             int hover = ghost ? colors.borderStrong() : UiRender.mix(idle, colors.onSurface(), 0.42F);
             outline = UiRender.mix(idle, hover, eased);

@@ -12,6 +12,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SemanticActionTest {
+    @Test void focusRemainsVisibleOnSelectedButtons() {
+        for (Theme theme : new Theme[]{Theme.dark(), Theme.light(), Theme.highContrast()}) {
+            var button = Ui.button("Loop", () -> {}).secondary().small();
+            button.theme(theme);
+            button.setActive(true);
+            assertNotEquals(button.appearance(1, true, false).border(), button.appearance(1, true, true).border());
+            assertEquals(button.appearance(0, false, false), button.appearance(0, false, true));
+        }
+    }
+
     @Test void compactButtonUsesQuietIdleEdgeAndSeparateHoverAndFocus() {
         for (Theme theme : new Theme[]{Theme.dark(), Theme.light()}) {
             for (ButtonWidget.Action action : ButtonWidget.Action.values()) {
