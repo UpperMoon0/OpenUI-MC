@@ -124,7 +124,7 @@ Output jars are written to each loader module's `build/libs/` directory. Jenkins
 
 ## Links
 
-- [CurseForge description](curseforge.md)
+- [CurseForge description](CURSEFORGE.md)
 - [Issue tracker](https://github.com/UpperMoon0/OpenUI-MC/issues)
 - [Source](https://github.com/UpperMoon0/OpenUI-MC)
 - License: MIT

@@ -1,6 +1,6 @@
 # Modern Framework API
 
-This document describes the additive modern-framework surface introduced by `docs/MODERN_FRAMEWORK_PLAN.md`. Existing retained-mode OpenUI code remains valid; none of these APIs are required for existing screens.
+This document describes the additive modern-framework surface. Existing retained-mode OpenUI code remains valid; none of these APIs are required for existing screens.
 
 ## Compatibility model
 
