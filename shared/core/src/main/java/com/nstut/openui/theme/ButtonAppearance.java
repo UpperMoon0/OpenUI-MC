@@ -43,12 +43,17 @@ public final class ButtonAppearance {
     private static final java.util.Map<ColorScheme,Integer> FALLBACKS =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static int findBoundary(ColorScheme c) {
+        // Use the quietest compliant neutral, not maximum contrast (white or black).
+        // If a mixed palette cannot reach 3:1, retain the best achievable contrast.
         int best=0xFF000000;
         double score=boundaryContrast(c,best);
         for(int i=1;i<=255;i++){
             int candidate=0xFF000000 | i<<16 | i<<8 | i;
             double next=boundaryContrast(c,candidate);
-            if(next>score){best=candidate;score=next;}
+            if (score < 3 ? next > score : next >= 3 && next < score) {
+                best=candidate;
+                score=next;
+            }
         }
         return best;
     }
