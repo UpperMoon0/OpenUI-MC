@@ -228,12 +228,7 @@ public class ButtonWidget extends UIComponent {
         int btnRadius = customRadius >= 0 ? customRadius : t.buttonTheme().radius();
         UiRender.roundedOutline(g, x, y, width, height, btnRadius, fillColor, outline);
 
-        // Focus remains distinguishable even when its border resolves to the idle fallback.
-        if (isFocused() && enabled && width>8 && height>6) {
-            int focusBackground=ButtonAppearance.over(fillColor,colors.surface());
-            UiRender.roundedRect(g,x+4,y+2,width-8,2,1,
-                    ButtonAppearance.readableText(focusBackground,colors.primary()));
-        }
+        // The perimeter carries focus. Compact and multiline labels can occupy y + 2.
         if (active && activeIndicator) {
             UiRender.roundedRect(g, x + 2, y + 3, 2, Math.max(2, height - 6), 1, colors.primary());
         }
@@ -256,7 +251,8 @@ public class ButtonWidget extends UIComponent {
             g.drawString(font, lines[1], secondX, firstY + font.lineHeight, finalTextColor, false);
         } else {
             int tw = font.width(comp);
-            int ty = y + (height - font.lineHeight) / 2;
+            // Put the odd spare pixel above the glyphs so compact labels clear the top border.
+            int ty = y + (height - font.lineHeight + 1) / 2;
             int tx = alignLeft ? x + (activeIndicator ? 9 : 7) : x + (width - tw) / 2;
             g.drawString(font, comp, tx, ty, finalTextColor, false);
         }
@@ -306,15 +302,21 @@ public class ButtonWidget extends UIComponent {
         int fillColor = active ? hoverCol : UiRender.mix(normalCol, hoverCol, eased);
         if (!enabled) fillColor = UiRender.mix(fillColor, colors.shell(), 0.58F);
 
-        int outline = active ? colors.primaryDim()
-                : (variant == Variant.OUTLINE ? UiRender.mix(colors.border(), colors.borderStrong(), eased)
-                : UiRender.mix(colors.borderSubtle(), colors.borderStrong(), eased));
-
-        // Ghost remains available for intentionally low-emphasis navigation.
-        // Semantic actions and ordinary buttons must have a discoverable boundary.
-        if (variant != Variant.GHOST || action != null || customNormalColor != null)
-            outline = ButtonAppearance.visibleBoundary(colors, outline);
-        if (focused) outline = ButtonAppearance.visibleBoundary(colors, colors.primary());
+        int idle = variant == Variant.OUTLINE ? colors.border() : colors.borderSubtle();
+        boolean ghost = variant == Variant.GHOST && action == null && customNormalColor == null;
+        if (!ghost) idle = ButtonAppearance.visibleBoundary(colors, idle);
+        int outline = idle;
+        if (enabled && (focused || active)) {
+            // Selection already uses the hover fill. Reserve the focus edge for navigation.
+            int focusEdge = ButtonAppearance.visibleBoundary(colors, colors.primary());
+            if (focusEdge == idle) focusEdge = ButtonAppearance.visibleBoundary(colors, colors.onSurface());
+            int selectedEdge = ButtonAppearance.visibleBoundary(colors, colors.primaryDim());
+            outline = focused ? focusEdge : (selectedEdge == focusEdge ? idle : selectedEdge);
+        } else if (enabled && eased > 0) {
+            int hover = ghost ? colors.borderStrong() : UiRender.mix(idle, colors.onSurface(), 0.42F);
+            outline = UiRender.mix(idle, hover, eased);
+            if (!ghost) outline = ButtonAppearance.visibleBoundary(colors, outline);
+        }
 
         int finalTextColor = enabled ? textCol : colors.onSurfaceDisabled();
         int secondaryTextColor = enabled ? colors.onSurfaceMuted() : colors.onSurfaceDisabled();

@@ -12,6 +12,40 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SemanticActionTest {
+    @Test void focusRemainsVisibleOnSelectedButtons() {
+        for (Theme theme : new Theme[]{Theme.dark(), Theme.light(), Theme.highContrast()}) {
+            var button = Ui.button("Loop", () -> {}).secondary().small();
+            button.theme(theme);
+            button.setActive(true);
+            assertNotEquals(button.appearance(1, true, false).border(), button.appearance(1, true, true).border());
+            assertEquals(button.appearance(0, false, false), button.appearance(0, false, true));
+        }
+    }
+
+    @Test void compactButtonUsesQuietIdleEdgeAndSeparateHoverAndFocus() {
+        for (Theme theme : new Theme[]{Theme.dark(), Theme.light()}) {
+            for (ButtonWidget.Action action : ButtonWidget.Action.values()) {
+                var button = Ui.button("2.0x", () -> {}).action(action).small();
+                button.theme(theme);
+                var idle = button.appearance(0, true, false);
+                var hover = button.appearance(1, true, false);
+                var focus = button.appearance(0, true, true);
+                assertNotEquals(0xFFFFFFFF, idle.border());
+                assertNotEquals(0xFF000000, idle.border());
+                assertNotEquals(idle.border(), hover.border());
+                assertNotEquals(hover.border(), focus.border());
+                assertNotEquals(idle.border(), focus.border());
+                assertEquals(focus.border(), button.appearance(1, true, true).border());
+                assertEquals(idle.border(), button.appearance(1, false, false).border());
+                for (int surface : new int[]{theme.colors().shell(), theme.colors().surface(), theme.colors().surfaceRaised()})
+                    assertTrue(com.nstut.openui.theme.ButtonAppearance.contrast(idle.border(), surface) >= 3);
+            }
+        }
+        var accessible = Ui.button("Apply", () -> {}).secondary();
+        accessible.theme(Theme.highContrast());
+        assertEquals(0xFFFFFFFF, accessible.appearance(0, true, false).border());
+    }
+
     @Test void stockActionsAndRealDialogsHaveVisibleSemanticPaint() {
         for (Theme theme : new Theme[]{Theme.dark(), Theme.light(), Theme.highContrast()}) {
             for (var role : new Role[]{Role.CONFIRM,Role.CANCEL,Role.CLOSE,Role.DESTRUCTIVE,Role.SECONDARY}) {
