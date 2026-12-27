@@ -4,6 +4,7 @@ import com.nstut.openui.api.UIComponent;
 import com.nstut.openui.api.UiRender;
 import com.nstut.openui.state.Signal;
 import com.nstut.openui.state.Subscription;
+import com.nstut.openui.theme.ButtonAppearance;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -20,12 +21,18 @@ public class Checkbox extends UIComponent {
 
     @Override public void render(GuiGraphicsExtractor g, Font font, int mx, int my, float pt) {
         var colors = theme().colors();
-        UiRender.roundedOutline(g, x, y, 10, 10, 2, checked.get() ? colors.primary() : colors.input(), isFocused() ? colors.primary() : colors.border());
-        if (checked.get()) {
-            g.fill(x + 2, y + 4, x + 4, y + 7, colors.onPrimary());
-            g.fill(x + 4, y + 6, x + 8, y + 8, colors.onPrimary());
+        int size = Math.min(10, Math.min(width, height));
+        if (size <= 0) return;
+        int top = y + (height - size) / 2;
+        boolean selected = checked.get();
+        int fill = selected ? colors.primary() : colors.input();
+        int edge = isFocused() ? colors.onSurface()
+                : selected ? colors.primary() : ButtonAppearance.visibleBoundary(colors, colors.border());
+        UiRender.roundedOutline(g, x, top, size, size, 2, fill, edge);
+        if (selected) {
+            Checkmark.draw(g::fill, x, top, size, ButtonAppearance.readableText(fill, colors.onPrimary()));
         }
-        g.text(font, label, x + 14, y + 1, colors.onSurface(), false);
+        g.text(font, label, x + 14, y + (height - font.lineHeight) / 2, colors.onSurface(), false);
     }
 
     @Override public boolean mouseClicked(double mx, double my, int button) {
