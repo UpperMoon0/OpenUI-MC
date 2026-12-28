@@ -20,6 +20,33 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RenderClippingTest {
+    @Test void translucentBadgeHasOneLayerAcrossTheLabel() {
+        var graphics = RecordingGraphics.create();
+        com.nstut.openui.api.UiRender.roundedRect(graphics, 0, 0, 32, 12, 6, 0x60FFFFFF);
+        int[][] layers = new int[32][12];
+        for (Paint paint : graphics.paints) {
+            Rect bounds = paint.bounds();
+            for (int x = bounds.minX(); x < bounds.maxX(); x++)
+                for (int y = bounds.minY(); y < bounds.maxY(); y++)
+                    assertEquals(1, ++layers[x][y]);
+        }
+        for (int x = 6; x < 26; x++)
+            for (int y = 0; y < 12; y++) assertEquals(1, layers[x][y]);
+    }
+
+    @Test void transparentOutlineLeavesInteriorClearAndTranslucentFillPaintsOnce() {
+        for (int fill : new int[]{0, 0x80334455}) {
+            var graphics = RecordingGraphics.create();
+            com.nstut.openui.api.UiRender.roundedOutline(graphics, 0, 0, 18, 12, 3, fill, MARKER_A);
+            assertTrue(graphics.colorCovers(MARKER_A, 9, 0));
+            assertFalse(graphics.colorCovers(MARKER_A, 9, 6));
+            assertEquals(fill == 0 ? 0 : 1, graphics.paints.stream().filter(p ->
+                    p.bounds().minX() <= 9 && p.bounds().maxX() > 9
+                    && p.bounds().minY() <= 6 && p.bounds().maxY() > 6).count());
+            assertEquals(fill != 0, graphics.colorCovers(fill, 9, 6));
+        }
+    }
+
     private static final int MARKER_A = 0x13579BDF;
     private static final int MARKER_B = 0x2468ACE0;
 

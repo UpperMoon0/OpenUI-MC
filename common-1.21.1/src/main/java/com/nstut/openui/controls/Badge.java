@@ -3,6 +3,7 @@ package com.nstut.openui.controls;
 import com.nstut.openui.api.UIComponent;
 import com.nstut.openui.api.UiRender;
 import com.nstut.openui.theme.ColorScheme;
+import com.nstut.openui.theme.ButtonAppearance;
 import com.nstut.openui.theme.Theme;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -60,13 +61,7 @@ public class Badge extends UIComponent {
         Theme t = theme();
         ColorScheme colors = t.colors();
 
-        int bg = switch (variant) {
-            case PRIMARY -> colors.primary();
-            case SUCCESS -> colors.success();
-            case WARNING -> colors.warning();
-            case DANGER -> colors.danger();
-            case NEUTRAL -> colors.surfaceVariant();
-        };
+        int bg = background(colors, variant);
 
         if (dotOnly) {
             UiRender.roundedRect(g, x + (width - 6) / 2, y + (height - 6) / 2, 6, 6, 3, bg);
@@ -75,7 +70,22 @@ public class Badge extends UIComponent {
 
         UiRender.roundedRect(g, x, y, width, height, height / 2, bg);
         int tw = font.width(label);
-        int textColor = variant == Variant.NEUTRAL ? colors.onSurface() : colors.onPrimary();
-        UiRender.text(g, font, label, x + (width - tw) / 2, y + (height - font.lineHeight) / 2, textColor);
+        int textColor = foreground(colors, variant, bg);
+        UiRender.text(g, font, label, x + (width - tw) / 2, y + (height - font.lineHeight + 1) / 2, textColor);
+    }
+
+    static int background(ColorScheme colors, Variant variant) {
+        return switch (variant) {
+            case PRIMARY -> colors.primary();
+            case SUCCESS -> colors.success();
+            case WARNING -> colors.warning();
+            case DANGER -> colors.danger();
+            case NEUTRAL -> colors.surfaceVariant();
+        };
+    }
+
+    static int foreground(ColorScheme colors, Variant variant, int bg) {
+        int preferred = variant == Variant.NEUTRAL ? colors.onSurface() : colors.onPrimary();
+        return ButtonAppearance.readableText(ButtonAppearance.over(bg, colors.surface()), preferred);
     }
 }

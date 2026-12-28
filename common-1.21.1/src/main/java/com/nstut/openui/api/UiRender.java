@@ -25,8 +25,8 @@ public final class UiRender {
             g.fill(x, y, x + width, y + height, color);
             return;
         }
-        g.fill(x + r, y, x + width - r, y + height, color);
-        g.fill(x, y + r, x + width, y + height - r, color);
+        // Corner rows below span the entire cap. Paint the middle band only once.
+        if (height > 2 * r) g.fill(x, y + r, x + width, y + height - r, color);
         for (int row = 0; row < r; row++) {
             double dy = r - row - 0.5D;
             int inset = Math.max(0, (int) Math.ceil(r - Math.sqrt(r * r - dy * dy)));
@@ -40,6 +40,14 @@ public final class UiRender {
         if (width <= 0 || height <= 0) return;
         if (borderColor == 0 || width < 3 || height < 3) {
             roundedRect(g, x, y, width, height, radius, fillColor);
+            return;
+        }
+        // A translucent interior would otherwise expose the border across the whole button.
+        if ((fillColor >>> 24) < 255) {
+            com.nstut.openui.graphics.SurfacePainter.paint((left, top, w, h, color) -> {
+                if ((color >>> 24) != 0) g.fill(left, top, left + w, top + h, color);
+            }, x, y, width, height, new com.nstut.openui.graphics.SurfaceStyle(
+                    fillColor, fillColor, borderColor, radius, 0, 0));
             return;
         }
         roundedRect(g, x, y, width, height, radius, borderColor);

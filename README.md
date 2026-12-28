@@ -32,7 +32,7 @@ The new 1.12.2, 1.16.5 and 26.2 targets use separate native builds. See [toolcha
 - `UiScreen` and `UiContainerScreen` adapters that own Minecraft lifecycle and input forwarding
 - Semantic, no-shadow text and badge rendering with contrast-aware light and dark themes
 
-Semantic action factories include confirm, cancel, close, destructive and secondary buttons. For custom themes and ARGB label overrides, use the button visual audits to check composited glyph contrast (including both rendered lines and native font alpha rules (legacy normalization vs. explicit 26.x alpha)), idle boundaries and semantic palettes. The single-color outline fallback maximizes worst-case contrast across shell, surface and raised surface; incompatible mixed-lightness palettes may still fail the audit. Focus also draws an inset indicator. Composite button children require their own content audits.
+Semantic action factories include confirm, cancel, close, destructive and secondary buttons. For custom themes and ARGB label overrides, use the button visual audits to check composited glyph contrast (including both rendered lines and native font alpha rules (legacy normalization vs. explicit 26.x alpha)), idle boundaries and semantic palettes. The idle outline fallback chooses the quietest neutral that reaches 3:1 across shell, surface and raised surface. If none qualifies, it maximizes the lowest contrast across those backgrounds. Keyboard focus changes the perimeter so compact labels stay clear. Composite button children require their own content audits.
 
 ## Quick start
 
@@ -121,6 +121,8 @@ Build one target with, for example:
 ```
 
 Output jars are written to each loader module's `build/libs/` directory. Jenkins runs native PR and main acceptance. A signed version-changing main push triggers the protected publisher after all required suites pass: immutable Maven artifacts are verified at the public NsTut repository, followed by CurseForge and GitHub Release assets. Older versions are not automatically mirrored; source-pinned local builds remain supported.
+
+For an unchanged owner PR, the protected Jenkins operator can resume selected native suites from the same signed campaign and deployed control revision. A `consumer-binary-smoke` retry can reuse its verified Maven producers; invalidating a producer also reruns dependent consumers. Selective resume does not publish a release.
 
 ## Links
 
