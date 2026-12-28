@@ -42,6 +42,14 @@ public final class UiRender {
             roundedRect(g, x, y, width, height, radius, fillColor);
             return;
         }
+        // A translucent interior would otherwise expose the border across the whole button.
+        if ((fillColor >>> 24) < 255) {
+            com.nstut.openui.graphics.SurfacePainter.paint((left, top, w, h, color) -> {
+                if ((color >>> 24) != 0) g.fill(left, top, left + w, top + h, color);
+            }, x, y, width, height, new com.nstut.openui.graphics.SurfaceStyle(
+                    fillColor, fillColor, borderColor, radius, 0, 0));
+            return;
+        }
         roundedRect(g, x, y, width, height, radius, borderColor);
         roundedRect(g, x + 1, y + 1, width - 2, height - 2, Math.max(0, radius - 1), fillColor);
     }

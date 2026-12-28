@@ -31,6 +31,10 @@ public class EditBoxWrapper extends UIComponent implements NativeWidgetOwner {
         focusable(true);
     }
 
+    boolean shouldShowPlaceholder() {
+        return !editBox.isFocused() && editBox.getValue().isEmpty() && !placeholder.isEmpty();
+    }
+
     public EditBoxWrapper setPlaceholder(String placeholder) {
         this.placeholder = placeholder;
         return this;
@@ -126,13 +130,12 @@ public class EditBoxWrapper extends UIComponent implements NativeWidgetOwner {
         editBox.setY(y + (height - font.lineHeight) / 2);
         editBox.setWidth(Math.max(10, width - 8));
 
-        if (editBox.getValue().isEmpty() && !placeholder.isEmpty()) {
-            int placeholderColor = editBox.isFocused() ? colors.onSurface() : colors.onSurfaceMuted();
+        if (shouldShowPlaceholder()) {
             int available = Math.max(1, width - 8);
             String visible = font.width(placeholder) <= available
                     ? placeholder
                     : font.plainSubstrByWidth(placeholder, Math.max(1, available - font.width("..."))) + "...";
-            g.drawString(font, visible, x + 4, y + (height - font.lineHeight) / 2, placeholderColor, false);
+            g.drawString(font, visible, x + 4, y + (height - font.lineHeight) / 2, colors.onSurfaceMuted(), false);
         }
         renderValue(g, font, colors.onSurface(), colors.onSurfaceDisabled());
     }
