@@ -48,8 +48,7 @@ public final class ButtonAppearance {
         // Monochrome themes may use the same color for every role.
         int neutral = FALLBACKS.computeIfAbsent(c, ButtonAppearance::findBoundary);
         if (distinct(c, idle, neutral)) return neutral;
-        int black = 0xFF000000, white = 0xFFFFFFFF;
-        return boundaryContrast(c, black) > boundaryContrast(c, white) ? black : white;
+        return FOCUS_FALLBACKS.computeIfAbsent(c, ButtonAppearance::findFocusBoundary);
     }
     private static boolean distinct(ColorScheme c, int a, int b) {
         return over(a, c.surface()) != over(b, c.surface());
@@ -57,6 +56,28 @@ public final class ButtonAppearance {
     // Themes are reused during rendering; do not scan the palette per frame.
     private static final java.util.Map<ColorScheme,Integer> FALLBACKS =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Map<ColorScheme,Integer> FOCUS_FALLBACKS =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    // Called only when the unfocused edge already matches the cached neutral.
+    private static int findFocusBoundary(ColorScheme c) {
+        int idle = FALLBACKS.computeIfAbsent(c, ButtonAppearance::findBoundary);
+        double bestScore = -1;
+        int best = 0;
+        for (int i = 0; i <= 255; i++) {
+            int candidate = 0xFF000000 | i * 0x010101;
+            if (candidate == idle) continue;
+            double minimum = boundaryContrast(c, candidate);
+            // Prefer maximum separation from idle among compliant choices.
+            double score = minimum >= 3 ? 3 + contrast(candidate, idle) : minimum;
+            if (score > bestScore) {
+                bestScore = score;
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
     private static int findBoundary(ColorScheme c) {
         // Use the quietest compliant neutral, not maximum contrast (white or black).
         // If a mixed palette cannot reach 3:1, retain the best achievable contrast.

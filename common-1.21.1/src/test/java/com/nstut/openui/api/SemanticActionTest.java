@@ -12,6 +12,27 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SemanticActionTest {
+    @Test void focusSurvivesHoverCollisionAndMixedBackgrounds() {
+        int black = 0xFF000000, white = 0xFFFFFFFF;
+        var base = Theme.dark();
+        var button = Ui.button("Loop", () -> {}).secondary();
+        for (var colors : new com.nstut.openui.theme.ColorScheme[]{
+                new com.nstut.openui.theme.ColorScheme(black, black, white, white, white,
+                        black, black, black, black, black, black, black, white, black, black),
+                new com.nstut.openui.theme.ColorScheme(black, black, black, black, black,
+                        0xFF666666, white, 0xFFA6A6A6, white, white, white, white, black, white, white)}) {
+            button.theme(new Theme(colors, base.spacing(), base.radii(), base.durations(), true));
+            for (int frame = 0; frame <= 10; frame++) {
+                float hover = frame / 10f;
+                int focus = button.appearance(hover, true, true).border();
+                assertNotEquals(button.appearance(hover, true, false).border(), focus);
+                for (int bg : new int[]{colors.shell(), colors.surface(), colors.surfaceRaised()})
+                    assertTrue(com.nstut.openui.theme.ButtonAppearance.contrast(focus, bg) >= 3);
+            }
+        }
+    }
+
+
     @Test void monochromeFocusSurvivesIdenticalThemeRoles() {
         int black = 0xFF000000, white = 0xFFFFFFFF;
         var colors = new com.nstut.openui.theme.ColorScheme(black, black, black, black, black,
