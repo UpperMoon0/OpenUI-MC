@@ -12,6 +12,23 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SemanticActionTest {
+    @Test void monochromeFocusSurvivesIdenticalThemeRoles() {
+        int black = 0xFF000000, white = 0xFFFFFFFF;
+        var colors = new com.nstut.openui.theme.ColorScheme(black, black, black, black, black,
+                white, white, white, white, white, white, white, black, white, white);
+        var base = Theme.dark();
+        var button = Ui.button("Loop", () -> {}).secondary();
+        button.theme(new Theme(colors, base.spacing(), base.radii(), base.durations(), true));
+        for (boolean active : new boolean[]{false, true}) {
+            button.setActive(active);
+            for (int hover = 0; hover <= 1; hover++) {
+                int focus = button.appearance(hover, true, true).border();
+                assertNotEquals(button.appearance(hover, true, false).border(), focus);
+                assertTrue(com.nstut.openui.theme.ButtonAppearance.contrast(focus, black) >= 3);
+            }
+        }
+    }
+
     @Test void focusRemainsVisibleOnSelectedButtons() {
         for (Theme theme : new Theme[]{Theme.dark(), Theme.light(), Theme.highContrast()}) {
             var button = Ui.button("Loop", () -> {}).secondary().small();

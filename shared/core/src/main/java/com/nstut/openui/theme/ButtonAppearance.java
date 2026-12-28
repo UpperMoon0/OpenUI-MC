@@ -39,6 +39,21 @@ public final class ButtonAppearance {
         // Some mixed-lightness palettes cannot satisfy every background with one color.
         return FALLBACKS.computeIfAbsent(c,ButtonAppearance::findBoundary);
     }
+    /** Resolve the focus perimeter against the actual idle edge, including theme fallbacks. */
+    public static int focusBoundary(ColorScheme c, int idle, int preferred, int alternate) {
+        int edge = visibleBoundary(c, preferred);
+        if (distinct(c, idle, edge)) return edge;
+        edge = visibleBoundary(c, alternate);
+        if (distinct(c, idle, edge)) return edge;
+        // Monochrome themes may use the same color for every role.
+        int neutral = FALLBACKS.computeIfAbsent(c, ButtonAppearance::findBoundary);
+        if (distinct(c, idle, neutral)) return neutral;
+        int black = 0xFF000000, white = 0xFFFFFFFF;
+        return boundaryContrast(c, black) > boundaryContrast(c, white) ? black : white;
+    }
+    private static boolean distinct(ColorScheme c, int a, int b) {
+        return over(a, c.surface()) != over(b, c.surface());
+    }
     // Themes are reused during rendering; do not scan the palette per frame.
     private static final java.util.Map<ColorScheme,Integer> FALLBACKS =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());

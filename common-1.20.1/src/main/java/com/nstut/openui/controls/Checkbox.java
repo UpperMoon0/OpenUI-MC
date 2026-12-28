@@ -26,11 +26,11 @@ public class Checkbox extends UIComponent {
         int top = y + (height - size) / 2;
         boolean selected = checked.get();
         int fill = selected ? colors.primary() : colors.input();
-        int edge = isFocused() ? colors.onSurface()
-                : selected ? colors.primary() : ButtonAppearance.visibleBoundary(colors, colors.border());
+        int edge = Checkmark.edge(colors, selected, isFocused());
         UiRender.roundedOutline(g, x, top, size, size, 2, fill, edge);
         if (selected) {
-            Checkmark.draw(g::fill, x, top, size, ButtonAppearance.readableText(fill, colors.onPrimary()));
+            Checkmark.draw(g::fill, x, top, size, ButtonAppearance.readableText(
+                    ButtonAppearance.over(fill, colors.surface()), colors.onPrimary()));
         }
         UiRender.text(g, font, label, x + 14, y + (height - font.lineHeight) / 2, colors.onSurface());
     }

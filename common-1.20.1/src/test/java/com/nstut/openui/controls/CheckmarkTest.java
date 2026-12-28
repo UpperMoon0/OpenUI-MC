@@ -5,6 +5,16 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CheckmarkTest {
+    @Test void focusChangesBothCheckedAndEmptyEdges() {
+        for (var theme : java.util.Arrays.asList(com.nstut.openui.theme.Theme.dark(),
+                com.nstut.openui.theme.Theme.light(), com.nstut.openui.theme.Theme.highContrast())) {
+            for (boolean checked : new boolean[]{true, false}) {
+                assertNotEquals(Checkmark.edge(theme.colors(), checked, false),
+                        Checkmark.edge(theme.colors(), checked, true));
+            }
+        }
+    }
+
     @Test void fitsInsideBorderAndRisesAfterTheBend() {
         for (int size = 5; size <= 24; size++) {
             int side = size;

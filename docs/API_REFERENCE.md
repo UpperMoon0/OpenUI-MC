@@ -49,7 +49,11 @@ Use `Ui.confirmButton(label, callback)` for affirmative actions, `cancelButton`/
 
 `ActionAudit.inspect(button, ButtonVisualAudit.Role.CONFIRM)` returns a list of issues (empty on success) across enabled/disabled, idle/hover/focus and shell/surface/raised backgrounds. It validates semantic paint and the composited contrast of the actual nonempty primary and secondary label lines. Semantic action labels resolve localized text and siblings to plain text, discarding Component styles and inline section-sign formatting so native glyph colors cannot override the resolved foreground. Ordinary non-semantic buttons retain Component styles; CUSTOM paint audits do not qualify arbitrary styled glyphs. Custom composite content must be audited separately. `ButtonRenderProbe` collects software fills and text colors for lower-level renderer tests; pass its legacy-font flag when probing an older Font path that normalizes alpha 0–3 to opaque. Modern extracted GUI paths preserve explicit alpha. The generic `ButtonVisualAudit.inspect` expects already renderer-resolved paint.
 
-Idle borders use a fallback chosen across the theme backgrounds. Incompatible mixed-lightness palettes can still fail a single-color boundary check; use the audit rather than assuming arbitrary themes meet contrast thresholds. Focus has an additional inset indicator.
+For ordinary and semantic buttons, `ButtonAppearance.visibleBoundary` keeps a compliant theme color or picks the quietest neutral with at least 3:1 contrast across shell, surface and raised surface. If none qualifies, it picks the neutral with the best minimum contrast. Audit custom themes on all three backgrounds.
+
+`ButtonWidget.appearance(eased, enabled, focused)` includes keyboard focus in the perimeter color. Custom renderers should draw the returned border even when the fill is transparent. `ButtonAppearance.focusBoundary(colors, idle, preferred, alternate)` tries the two theme roles and then neutral fallbacks when the focus color would match the idle edge. Checkboxes use the perimeter for focus and the tick for selection.
+
+`Ui.textField(value).placeholder("Display name")` and `EditBoxWrapper.setPlaceholder` show a muted hint only while the native field is empty and unfocused. The hint never changes the bound value.
 
 ## Reactive state
 

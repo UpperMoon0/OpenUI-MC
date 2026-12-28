@@ -1,8 +1,16 @@
 package com.nstut.openui.controls;
 
+import com.nstut.openui.theme.ButtonAppearance;
+import com.nstut.openui.theme.ColorScheme;
+
 /** Integer columns keep the two strokes joined at every GUI scale. */
 final class Checkmark {
     private Checkmark() {}
+
+    static int edge(ColorScheme colors, boolean selected, boolean focused) {
+        int idle = selected ? colors.primary() : ButtonAppearance.visibleBoundary(colors, colors.border());
+        return focused ? ButtonAppearance.focusBoundary(colors, idle, colors.onSurface(), colors.primary()) : idle;
+    }
 
     interface Fill {
         void rect(int left, int top, int right, int bottom, int color);

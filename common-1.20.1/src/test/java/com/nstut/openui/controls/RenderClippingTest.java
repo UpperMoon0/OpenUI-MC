@@ -20,6 +20,19 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RenderClippingTest {
+    @Test void transparentOutlineLeavesInteriorClearAndTranslucentFillPaintsOnce() {
+        for (int fill : new int[]{0, 0x80334455}) {
+            var graphics = RecordingGraphics.create();
+            com.nstut.openui.api.UiRender.roundedOutline(graphics, 0, 0, 18, 12, 3, fill, MARKER_A);
+            assertTrue(graphics.colorCovers(MARKER_A, 9, 0));
+            assertFalse(graphics.colorCovers(MARKER_A, 9, 6));
+            assertEquals(fill == 0 ? 0 : 1, graphics.paints.stream().filter(p ->
+                    p.bounds().minX() <= 9 && p.bounds().maxX() > 9
+                    && p.bounds().minY() <= 6 && p.bounds().maxY() > 6).count());
+            assertEquals(fill != 0, graphics.colorCovers(fill, 9, 6));
+        }
+    }
+
     private static final int MARKER_A = 0x13579BDF;
     private static final int MARKER_B = 0x2468ACE0;
 
