@@ -16,8 +16,8 @@ final class ButtonOutline {
             if (focused) return focus;
             // Selection already has the hover fill. Reserve the focus edge for navigation.
             int selected = ButtonAppearance.visibleBoundary(colors, colors.primaryDim());
-            return ButtonAppearance.over(selected, colors.surface()) == ButtonAppearance.over(focus, colors.surface())
-                    ? idle : selected;
+            return ButtonAppearance.focusBoundary(colors, selected, focus, colors.onSurface()) == focus
+                    ? selected : idle;
         }
 
         int edge = idle;

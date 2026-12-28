@@ -51,9 +51,11 @@ Use `Ui.confirmButton(label, callback)` for affirmative actions, `cancelButton`/
 
 For ordinary and semantic buttons, `ButtonAppearance.visibleBoundary` keeps a compliant theme color or picks the quietest neutral with at least 3:1 contrast across shell, surface and raised surface. If none qualifies, it picks the neutral with the best minimum contrast. Audit custom themes on all three backgrounds.
 
-`ButtonWidget.appearance(eased, enabled, focused)` includes keyboard focus in the perimeter color. Custom renderers should draw the returned border even when the fill is transparent. `ButtonAppearance.focusBoundary(colors, idle, preferred, alternate)` tries the two theme roles and then neutral fallbacks when the focus color would match the idle edge. Checkboxes use the perimeter for focus and the tick for selection.
+`ButtonWidget.appearance(eased, enabled, focused)` includes keyboard focus in the perimeter color. Custom renderers should draw the returned border even when the fill is transparent. `ButtonAppearance.focusBoundary(colors, idle, preferred, alternate)` checks the preferred and alternate roles against the unfocused edge on shell, surface and raised surface. It looks for a difference of at least 40 in one composited RGB channel on each background, then tries neutral fallbacks if needed. This is a visual heuristic. A mixed palette can limit the available contrast, so inspect your theme at rest and during hover. Checkboxes use the perimeter for focus and the tick for selection.
 
 `Ui.textField(value).placeholder("Display name")` and `EditBoxWrapper.setPlaceholder` show a muted hint only while the native field is empty and unfocused. The hint never changes the bound value.
+
+`UiRender.roundedRect` paints each covered pixel once, including translucent fills. Badge labels and checkbox ticks resolve text contrast assuming the theme surface beneath the fill. For translucent custom colors on other backgrounds, check the result on the actual panel.
 
 ## Reactive state
 

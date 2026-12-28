@@ -12,6 +12,31 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SemanticActionTest {
+    @Test void focusSeparatesCompositedColorsOnEveryBackground() {
+        int black = 0xFF000000, white = 0xFFFFFFFF;
+        var base = Theme.dark();
+        var button = Ui.button("Loop", () -> {}).secondary();
+        for (int primary : new int[]{0x80FFFFFF, 0xFFFEFEFE}) {
+            int border = primary == 0x80FFFFFF ? 0xFF808080 : white;
+            var colors = new com.nstut.openui.theme.ColorScheme(black, black, 0xFF202020, 0xFF111111,
+                    black, border, border, primary, primary, white, white, white, black, white, white);
+            button.theme(new Theme(colors, base.spacing(), base.radii(), base.durations(), true));
+            for (boolean selected : new boolean[]{false, true}) {
+                button.setActive(selected);
+                for (float hover : new float[]{0, 0.99f, 1}) {
+                    int idle = button.appearance(hover, true, false).border();
+                    int focus = button.appearance(hover, true, true).border();
+                    for (int bg : new int[]{colors.shell(), colors.surface(), colors.surfaceRaised()}) {
+                        int before = com.nstut.openui.theme.ButtonAppearance.over(idle, bg);
+                        int after = com.nstut.openui.theme.ButtonAppearance.over(focus, bg);
+                        assertTrue(Math.abs((before & 255) - (after & 255)) >= 40);
+                    }
+                }
+            }
+        }
+    }
+
+
     @Test void focusSurvivesHoverCollisionAndMixedBackgrounds() {
         int black = 0xFF000000, white = 0xFFFFFFFF;
         var base = Theme.dark();

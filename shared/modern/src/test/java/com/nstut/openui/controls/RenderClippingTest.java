@@ -20,6 +20,20 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RenderClippingTest {
+    @Test void translucentBadgeHasOneLayerAcrossTheLabel() {
+        var graphics = RecordingGraphics.create();
+        com.nstut.openui.api.UiRender.roundedRect(graphics, 0, 0, 32, 12, 6, 0x60FFFFFF);
+        int[][] layers = new int[32][12];
+        for (Paint paint : graphics.paints) {
+            Rect bounds = paint.bounds();
+            for (int x = bounds.minX(); x < bounds.maxX(); x++)
+                for (int y = bounds.minY(); y < bounds.maxY(); y++)
+                    assertEquals(1, ++layers[x][y]);
+        }
+        for (int x = 6; x < 26; x++)
+            for (int y = 0; y < 12; y++) assertEquals(1, layers[x][y]);
+    }
+
     @Test void transparentOutlineLeavesInteriorClearAndTranslucentFillPaintsOnce() {
         for (int fill : new int[]{0, 0x80334455}) {
             var graphics = RecordingGraphics.create();

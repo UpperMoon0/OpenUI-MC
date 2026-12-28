@@ -48,34 +48,58 @@ public final class ButtonAppearance {
         // Monochrome themes may use the same color for every role.
         int neutral = FALLBACKS.computeIfAbsent(c, ButtonAppearance::findBoundary);
         if (distinct(c, idle, neutral)) return neutral;
-        return FOCUS_FALLBACKS.computeIfAbsent(c, ButtonAppearance::findFocusBoundary);
-    }
-    private static boolean distinct(ColorScheme c, int a, int b) {
-        return over(a, c.surface()) != over(b, c.surface());
-    }
-    // Themes are reused during rendering; do not scan the palette per frame.
-    private static final java.util.Map<ColorScheme,Integer> FALLBACKS =
-            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
-    private static final java.util.Map<ColorScheme,Integer> FOCUS_FALLBACKS =
-            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
-
-    // Called only when the unfocused edge already matches the cached neutral.
-    private static int findFocusBoundary(ColorScheme c) {
-        int idle = FALLBACKS.computeIfAbsent(c, ButtonAppearance::findBoundary);
-        double bestScore = -1;
-        int best = 0;
-        for (int i = 0; i <= 255; i++) {
-            int candidate = 0xFF000000 | i * 0x010101;
-            if (candidate == idle) continue;
-            double minimum = boundaryContrast(c, candidate);
-            // Prefer maximum separation from idle among compliant choices.
-            double score = minimum >= 3 ? 3 + contrast(candidate, idle) : minimum;
-            if (score > bestScore) {
-                bestScore = score;
+        int[] options = FOCUS_FALLBACKS.computeIfAbsent(c, ButtonAppearance::focusOptions);
+        int best = options[0];
+        int separation = -1;
+        for (int candidate : options) {
+            int distance = separation(c, idle, candidate);
+            if (distance > separation) {
+                separation = distance;
                 best = candidate;
             }
         }
         return best;
+    }
+
+    // A one-channel rounding difference is invisible. Allow hue changes such as
+    // yellow against white, even when luminance alone barely changes.
+    private static boolean distinct(ColorScheme c, int a, int b) {
+        return separation(c, a, b) >= 40;
+    }
+    private static int separation(ColorScheme c, int a, int b) {
+        if ((a >>> 24) == 255 && (b >>> 24) == 255) return distance(a, b);
+        return Math.min(distance(over(a, c.shell()), over(b, c.shell())),
+                Math.min(distance(over(a, c.surface()), over(b, c.surface())),
+                        distance(over(a, c.surfaceRaised()), over(b, c.surfaceRaised()))));
+    }
+    private static int distance(int a, int b) {
+        return Math.max(Math.abs((a & 255) - (b & 255)),
+                Math.max(Math.abs((a >> 8 & 255) - (b >> 8 & 255)),
+                        Math.abs((a >> 16 & 255) - (b >> 16 & 255))));
+    }
+
+    private static final java.util.Map<ColorScheme,Integer> FALLBACKS =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Map<ColorScheme,int[]> FOCUS_FALLBACKS =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    // Cache eligible grays once per palette. With incompatible backgrounds,
+    // retain the best boundary and the best visibly different alternative.
+    private static int[] focusOptions(ColorScheme c) {
+        int idle = FALLBACKS.computeIfAbsent(c, ButtonAppearance::findBoundary);
+        int[] options = new int[256];
+        int count = 0, alternate = idle;
+        double best = -1;
+        for (int i = 0; i <= 255; i++) {
+            int candidate = 0xFF000000 | i * 0x010101;
+            double minimum = boundaryContrast(c, candidate);
+            if (minimum >= 3) options[count++] = candidate;
+            if (minimum > best && distinct(c, idle, candidate)) {
+                best = minimum;
+                alternate = candidate;
+            }
+        }
+        return count < 2 ? new int[]{idle, alternate} : java.util.Arrays.copyOf(options, count);
     }
 
     private static int findBoundary(ColorScheme c) {

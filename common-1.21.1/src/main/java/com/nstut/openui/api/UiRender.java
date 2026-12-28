@@ -25,8 +25,8 @@ public final class UiRender {
             g.fill(x, y, x + width, y + height, color);
             return;
         }
-        g.fill(x + r, y, x + width - r, y + height, color);
-        g.fill(x, y + r, x + width, y + height - r, color);
+        // Corner rows below span the entire cap. Paint the middle band only once.
+        if (height > 2 * r) g.fill(x, y + r, x + width, y + height - r, color);
         for (int row = 0; row < r; row++) {
             double dy = r - row - 0.5D;
             int inset = Math.max(0, (int) Math.ceil(r - Math.sqrt(r * r - dy * dy)));
